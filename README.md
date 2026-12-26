@@ -1,6 +1,6 @@
 # Fragolina
 
-Gioco 3D di corsa per bambini: 30 livelli in dieci mondi e 12 vestiti da sbloccare.
+Gioco 3D di corsa per bambini: 30 livelli in dieci mondi, quattro velocità, 12 vestiti e una scuola con lezioni di numeri e lettere dai 3 ai 6 anni.
 
 - `index.html`, `gioco.js`: il gioco
 - `models.js`, `facce.webp`: modelli e ritratti, creati in Blender
