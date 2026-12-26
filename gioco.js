@@ -296,6 +296,8 @@ let pd=null;const cv=$('c');cv.addEventListener('pointerdown',e=>{e.preventDefau
 cv.addEventListener('pointermove',e=>{if(!pd)return;const x=e.clientX-pd.x,y=e.clientY-pd.y;if(Math.max(Math.abs(x),Math.abs(y))<26)return;pd=null;if(Math.abs(x)>Math.abs(y))side(x>0?1:-1);else if(y<0)jump()});
 cv.addEventListener('pointerup',e=>{if(pd){if(st==='play'&&G?.sch)tapSchool(e.clientX);else jump()}pd=null});cv.addEventListener('pointercancel',()=>pd=null);
 addEventListener('keydown',e=>{if(st!=='play')return;const c=e.code;if(/^(Space|Arrow|Key[WAD]$)/.test(c)){e.preventDefault();if(e.repeat)return;if(c==='ArrowLeft'||c==='KeyA')side(-1);else if(c==='ArrowRight'||c==='KeyD')side(1);else if(c!=='ArrowDown')jump()}if(c==='Escape')pause()});
+// tasto indietro dell'app Android
+window.FragolinaIndietro=()=>{if(st==='play'){pause();return'ok'}if($('home').classList.contains('on'))return'esci';home();return'ok'};
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 let lt=0,sl0=0,sn=0;function loop(t){const raw=(t-lt)/1000||0,dt=Math.min(.034,raw);lt=t;if(st==='play'){upd(dt);if(st==='play')music();if(raw<.3){sl0+=raw;if(++sn===90){if(sl0/sn>.027&&qual>.8){qual=qual>1.2?1.2:.8;if(qual<1)R.shadowMap.enabled=sun.castShadow=false;size()}sl0=sn=0}}}if(st!=='card'||!G)T+=dt;frame(st==='card'&&G?0:dt);requestAnimationFrame(loop)}
 // ==== Scuola di Fragolina: nessuna fretta e nessun errore punito. Sara si ferma davanti ai palloncini e aspetta.
