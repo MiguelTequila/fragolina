@@ -1,6 +1,6 @@
 import sara as _s
 _s.SEG[:]=[(24,14),(14,9),(8,6)]
-from animali import *
+from simboli import *
 import array,base64,json
 buf=bytearray();IDX={};TX={}
 def add(name,objs):
@@ -49,7 +49,7 @@ for n,(fn,man,sca) in SK.items():
             if b=='Manica':o.data.materials[0]=mat(man)
             if b=='Scarpetta':o.data.materials[0]=mat(sca,.25)
         add(n+'_'+p,k)
-for n,fn in[(p[0],p[1]) for p in VECCHI]+[('steccato',steccato),('lampione',lampione),('girasole',girasole)]+list(N.items())+list(SC.items())+list(AN.items()):
+for n,fn in[(p[0],p[1]) for p in VECCHI]+[('steccato',steccato),('lampione',lampione),('girasole',girasole)]+list(N.items())+list(SC.items())+list(AN.items())+list(MASC.items()):
     reset();fn();bpy.context.view_layer.update();add(n,[o for o in bpy.context.scene.objects if o.type in('MESH','CURVE')])
 import os
 os.makedirs('web4',exist_ok=True)
