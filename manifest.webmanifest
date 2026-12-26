@@ -3,7 +3,7 @@
  "short_name": "Fragolina",
  "description": "Corse, animali, numeri e lettere per bambini",
  "lang": "it",
- "start_url": "./",
+ "start_url": "./gioca.html",
  "scope": "./",
  "display": "fullscreen",
  "background_color": "#7fd3ea",
