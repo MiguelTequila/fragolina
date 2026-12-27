@@ -2,7 +2,7 @@
 import sys,os,shutil,hashlib,re
 N=int(sys.argv[1]);G='/home/claude/gioco/';A='/home/claude/app/assets/';S=G+'sito/app/'
 shutil.rmtree(A,ignore_errors=True);os.makedirs(A);shutil.rmtree(S,ignore_errors=True);os.makedirs(S)
-comuni=['gioco.js','models.js','models2.js','voce.js','facce.webp','valori.webp','animali.webp','icone.webp']
+comuni=['gioco.js','models.js','models2.js','voce.js','facce.webp','valori.webp','animali.webp','icone.webp','quadri.webp','valori_c.webp','vacanza.webp']
 for f in comuni:shutil.copy(G+'web4/'+f,A+f)
 F=G+'nm/node_modules/@fontsource/';shutil.copy(F+'lilita-one/files/lilita-one-latin-400-normal.woff2',A+'lilita.woff2')
 for w in(700,900):shutil.copy(F+f'nunito/files/nunito-latin-{w}-normal.woff2',A+f'nunito{w}.woff2')

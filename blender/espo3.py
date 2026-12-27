@@ -1,12 +1,12 @@
 import sara as _s
 _s.SEG[:]=[(24,14),(14,9),(8,6)]
-from mondi2 import *
+from camilla import *
 import array,base64,json
 buf=bytearray();IDX={};TX={}
-def add(name,objs):
+def add(name,objs,mondo=0):
     dg=bpy.context.evaluated_depsgraph_get();P=[];N=[];C=[];I=[];pal=[]
     for o in objs:
-        e=o.evaluated_get(dg);m=e.to_mesh();m.calc_loop_triangles();X=o.matrix_basis;Q=X.to_3x3().inverted().transposed();ms=[s.material.name[:6] for s in o.material_slots] or [o.data.materials[0].name[:6]];flip=X.determinant()<0
+        e=o.evaluated_get(dg);m=e.to_mesh();m.calc_loop_triangles();X=o.matrix_world if mondo else o.matrix_basis;Q=X.to_3x3().inverted().transposed();ms=[s.material.name[:6] for s in o.material_slots] or [o.data.materials[0].name[:6]];flip=X.determinant()<0
         seen={}
         for t in m.loop_triangles:
             c=ms[min(t.material_index,len(ms)-1)]
@@ -43,6 +43,15 @@ for n,(fn,man,sca) in SK2.items():
         add(n+'_'+p,k)
 for n,fn in list(OG2.items())+list(AN2.items()):
     reset();fn();bpy.context.view_layer.update();add(n,[o for o in bpy.context.scene.objects if o.type in('MESH','CURVE')])
+for f in('normale','felice','buona','monella','ops'):
+    c=camilla(f);add('c_'+f+'_testa',list(c['head'].children))
+    if f in('normale','buona','monella'):
+        n='camilla' if f=='normale' else 'c_'+f;add(n+'_corpo',[o for o in c['body'].children if o.type!='EMPTY'])
+        if f=='normale':
+            for p in('aS','aD','gS','gD'):add('camilla_'+p,list(c['L'][p].children))
+for n,fn in CAMS.items():
+    reset();fn();bpy.context.view_layer.update();add(n,[o for o in bpy.context.scene.objects if o.type in('MESH','CURVE')])
+reset();sara_mare();add('sara_mare',[o for o in bpy.context.scene.objects if o.type in('MESH','CURVE')],1)
 import os
 os.makedirs('web4',exist_ok=True)
 open('web4/models2.js','w').write('window.MODELS2={i:'+json.dumps(IDX,separators=(',',':'))+',b:"'+base64.b64encode(bytes(buf)).decode()+'"};\n')
