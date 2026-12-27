@@ -112,7 +112,29 @@ def altoparlante():
 def zitto():
     m=mat('9aa0aa',.35);cone((.02,0,.62),.17,.46,.5,m,rot=(0,math.pi/2,0),bev=.03);cone((.28,0,.62),.4,.4,.03,mat('4a4f5a'),rot=(0,math.pi/2,0),bev=0);box((-.33,0,.62),(.26,.3,.34),mat('c3c8d0'),bev=.06)
     for a in(.785,-.785):box((.68,0,.62),(.5,.12,.12),mat('e3263a',.3),rot=(0,a,0),bev=.05)
-CAMS=dict(altoparlante=altoparlante,zitto=zitto,polpetta=polpetta,polpettona=polpettona,pera=pera,pentola=pentola,pomodoro=pomodoro,spaghetti=spaghetti,secchiello=secchiello,sdraio=sdraio)
+def cena_corpo():
+    """Cena, la gatta di Camilla: tricolore, col fiocco menta e la medaglietta a polpetta; i piedi sono a parte"""
+    w=mat('fff6ea',.7);a=mat('f0983f',.7);d=mat('4a3a3c',.7);pk=mat('ff8fa6',.5);mn=mat('58c9b0',.35);ey=mat('1d100c',.15);gr=mat('7ccf5a',.2)
+    ball((0,.03,.4),(.31,.29,.34),w);ball((.17,.12,.46),(.2,.22,.24),a);ball((-.16,.16,.4),(.18,.18,.22),d)
+    ball((0,-.03,.97),(.43,.36,.36),w);ball((.2,.01,1.07),(.255,.33,.285),a);ball((-.21,.03,1.08),(.25,.325,.28),d);ball((0,-.3,.86),(.17,.11,.12),w);ball((0,.2,.95),(.36,.24,.3),w)
+    for s,m in((-1,d),(1,a)):
+        cone((s*.27,-.01,1.32),.15,0,.28,m,rot=(0,s*.28,0),bev=0);cone((s*.265,-.07,1.3),.085,0,.18,pk,rot=(.12,s*.28,0),bev=0)
+        ball((s*.165,-.335,1.0),(.08,.045,.095),gr,rot=(0,0,s*.3));ball((s*.165,-.367,1.0),(.045,.03,.075),ey);ball((s*.165+.02,-.392,1.035),.02,mat('ffffff'))
+        for k in(-1,0,1):tube([(s*.13,-.39,.86+k*.03),(s*.42,-.36,.87+k*.075)],.009,mat('6b4a3a'))
+        for k in(0,1):tube([(s*(.21+k*.05),-.35+k*.02,1.08),(s*(.25+k*.055),-.33+k*.02,1.115)],.012,ey)
+        ball((s*.27,-.1,.5),(.09,.1,.17),w,rot=(.5,s*-.5,0))
+        ball((s*.12,-.12,.695),(.13,.055,.085),mn,rot=(0,s*.3,0)) if 0 else None
+    ball((0,-.415,.9),(.045,.03,.032),pk);[tube([(0,-.415,.87),(s*.03,-.415,.83),(s*.085,-.395,.845)],.012,mat('6b4a3a')) for s in(-1,1)]
+    ring(.25,.045,.7,mn,l=(0,-.01));ball((0,-.3,.64),.062,mat('8f5430',.8));ball((0,-.315,.675),(.05,.045,.03),mat('e0342b',.3))
+    # fiocco sull'orecchio
+    for s in(-1,1):ball((.27+s*.1,-.13,1.33),(.095,.05,.075),mn,rot=(0,s*.45,0))
+    ball((.27,-.16,1.33),.042,mat('3aa892',.35))
+    # coda a punto interrogativo
+    tube([(0,.28,.3),(.05,.5,.36),(.12,.56,.62),(.1,.5,.86)],.065,a);tube([(.1,.5,.84),(.06,.42,1.0),(-.02,.44,1.06)],.062,d)
+def cena_piede():ball((0,-.03,0),(.115,.18,.085),mat('fff6ea',.7))
+def pongo_fermo():
+    from simboli import mascotte;mascotte()
+CAMS=dict(cena_corpo=cena_corpo,cena_piede=cena_piede,pongo_fermo=pongo_fermo,altoparlante=altoparlante,zitto=zitto,polpetta=polpetta,polpettona=polpettona,pera=pera,pentola=pentola,pomodoro=pomodoro,spaghetti=spaghetti,secchiello=secchiello,sdraio=sdraio)
 if __name__=='__main__':
     from PIL import Image
     p='/home/claude/gioco/pr/z.png';T=[]
