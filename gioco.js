@@ -258,12 +258,13 @@ function upd(dt){if(G.sch)return updS(dt);if(G.tp>0&&!G.end&&(G.tp-=dt)<=0){entr
 const AC={},acG=(p,k,x,y,z,s=1)=>{const g=new THREE.Group();g.position.set(x,y,z);if(GEO[k]){const m=mesh(k,1);m.scale.setScalar(Math.abs(s));if(s<0)m.scale.x*=-1;g.add(m)}g.visible=false;S[p].add(g);return g};
 AC.calamita=[acG('testa','acc_calamita',0,1.02,0)];AC.mare=[acG('testa','acc_occhiali',0,.86,.03,1.1)];AC.lava=[acG('testa','acc_casco',0,.9,0,1.04)];AC.ali=[acG('corpo','ala',.1,.26,-.24,1.5),acG('corpo','ala',-.1,.26,-.24,-1.5)];
 let acK='';function acc(k){if(k===acK)return;for(const g of AC[acK]||[])g.visible=false;for(const g of AC[k]||[])g.visible=true;acK=k}
+const NER=bent(new THREE.MeshBasicMaterial({color:0}));let nerS=false;function nera(v){if(v===nerS)return;nerS=v;for(const m of Object.values(S.m))m.material=v?NER:MV}
 // ---- immagine
 let camS=0,ch=0;const cp=V3(),ct=V3(),tt=V3(),sA={},A2={};
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,qual));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:48;cam.updateProjectionMatrix()}
 let qual=1.75;addEventListener('resize',size);
 const mix=(a,b,k)=>a+(b-a)*k;
-function frame(dt){if(B){frameB(dt);return}acc(G?.mag>0&&(G.mag>1.6||Math.floor(T*9)%2)?'calamita':'');const home=!G,d=home?0:G.d,por=cam.aspect<1;let y=0,yaw=Math.PI,x=0,rl=false;
+function frame(dt){if(B){frameB(dt);return}nera(st==='skins'&&!!look&&!has(look));acc(G?.mag>0&&(G.mag>1.6||Math.floor(T*9)%2)?'calamita':'');const home=!G,d=home?0:G.d,por=cam.aspect<1;let y=0,yaw=Math.PI,x=0,rl=false;
  if(home){dress('felice',look||skin);y=pose('wave',T*6);const wr=st==='skins';yaw=por||wr?0:.12;if(wr)yaw+=Math.sin(T*.9)*1.1+(T-lookT<1.2?Math.PI*2*(T-lookT)/1.2:0);x=por?0:wr?1.6:1.1}
  else{x=G.x;rl=G.rol>0&&!G.end&&G.ops<=0;const m=G.end?'felice':G.ops>0?'ops':G.mode;dress(G.sch&&(G.sch.s==='joy'||G.sch.dn)?'felice':m,G.mag>0&&!cm()&&GEO.calamita_corpo?'calamita':undefined);y=G.end||G.sch?.s==='wait'?pose(G.end?'wave':'idle',T*(G.end?6:3)):G.ops>0?pose('ops',0):rl?pose('roll',0):G.y>.02?pose('jump',0):pose('run',G.ph,m);y+=G.y;yaw=G.end?Math.PI*Math.max(0,1-G.end*2.2):Math.PI+(G.x-G.ln*(G.sch?SL:LW))*.35}
  at(d,x,sA);const X=sA.x,Y=sA.y,Z=sA.z;S.r.position.set(X,Y+y,Z);S.r.rotation.y=yaw-sA.h;S.r.scale.setScalar(!home&&G.pop>0?CS*(1+.3*Math.sin(G.pop/.35*Math.PI)):CS);S.r.rotation.order='YXZ';if(rl){const u=1-G.rol/RT,e=Math.min(1,u*6,(1-u)*6),k=(1-.42*e)*CS,an=u*Math.PI*2,c=1.02*k;S.r.rotation.x=an;S.r.scale.setScalar(k);const f=-Math.sin(an)*c,Y0=(.62*e+1.02*(1-e))*CS;S.r.position.set(X+Math.sin(S.r.rotation.y)*f,Y+y+Y0-Math.cos(an)*c,Z+Math.cos(S.r.rotation.y)*f)}else S.r.rotation.x=0;S.r.visible=home||!(G.inv>0&&G.ops<=0&&Math.floor(T*14)%2);
