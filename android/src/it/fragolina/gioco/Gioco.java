@@ -59,6 +59,7 @@ public class Gioco extends Activity {
             @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return !u.startsWith(CASA); }
         });
         web.addJavascriptInterface(new Ponte(), "FragolinaVoce");
+        web.addJavascriptInterface(new PonteGara(), "FragolinaGara");
         setContentView(web);
         schermoIntero();
 
@@ -135,6 +136,36 @@ public class Gioco extends Activity {
             try { if (voce != null) voce.stop(); } catch (Exception ignored) {} } }); }
     }
 
+    private volatile Gara gara;
+    private android.net.wifi.WifiManager.MulticastLock blocco;
+
+    /** Gara in due: la pagina chiede di cercare, mandare e chiudere; le risposte arrivano a window.GaraRete(tipo, dati). */
+    private final class PonteGara {
+        @JavascriptInterface public void cerca(final String pin) { runOnUiThread(new Runnable() { @Override public void run() {
+            fermaGara();
+            if (pin == null || !pin.matches("\\d{4}")) return;
+            try {
+                android.net.wifi.WifiManager w = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                blocco = w.createMulticastLock("fragolina"); blocco.setReferenceCounted(false); blocco.acquire();
+            } catch (Exception ignored) { blocco = null; }
+            final Gara[] g = new Gara[1];
+            g[0] = new Gara(pin, new Gara.Ascolta() { @Override public void evento(final String t, final String d) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    if (web == null || gara != g[0]) return;
+                    web.evaluateJavascript("window.GaraRete&&GaraRete(" + org.json.JSONObject.quote(t) + "," + org.json.JSONObject.quote(d) + ")", null);
+                } });
+            } });
+            gara = g[0]; gara.parti();
+        } }); }
+        @JavascriptInterface public void invia(String r) { Gara g = gara; if (g != null) g.invia(r); }
+        @JavascriptInterface public void chiudi() { runOnUiThread(new Runnable() { @Override public void run() { fermaGara(); } }); }
+    }
+    private void fermaGara() {
+        if (gara != null) { gara.chiudi(); gara = null; }
+        try { if (blocco != null && blocco.isHeld()) blocco.release(); } catch (Exception ignored) {}
+        blocco = null;
+    }
+
     private void schermoIntero() {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
@@ -149,5 +180,5 @@ public class Gioco extends Activity {
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); try { if (voce != null) voce.stop(); } catch (Exception ignored) {} }
     @Override protected void onResume() { super.onResume(); web.onResume(); schermoIntero(); }
-    @Override protected void onDestroy() { if (voce != null) { voce.shutdown(); voce = null; } web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { fermaGara(); if (voce != null) { voce.shutdown(); voce = null; } web.destroy(); web = null; super.onDestroy(); }
 }
