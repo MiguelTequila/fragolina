@@ -122,6 +122,9 @@ public class Gioco extends Activity {
         @JavascriptInterface public boolean pronta() { return italiano; }
         @JavascriptInterface public void di(final String t) { runOnUiThread(new Runnable() { @Override public void run() {
             try { if (voce != null && italiano && t != null) voce.speak(t, TextToSpeech.QUEUE_FLUSH, null, "f"); } catch (Exception ignored) {} } }); }
+        /** Apre nel browser la pagina delle donazioni, e solo quella. La pagina la chiama soltanto dalla parte per i grandi. */
+        @JavascriptInterface public void dona() { runOnUiThread(new Runnable() { @Override public void run() {
+            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://ko-fi.com/saralafragolinagioco"))); } catch (Exception ignored) {} } }); }
         /** Voce piu acuta per bambina e bambino. */
         @JavascriptInterface public void tono(final float t, final float v) { runOnUiThread(new Runnable() { @Override public void run() {
             try { if (voce != null) { voce.setPitch(Math.max(.5f, Math.min(2f, t))); voce.setSpeechRate(Math.max(.5f, Math.min(1.5f, v))); } } catch (Exception ignored) {} } }); }
