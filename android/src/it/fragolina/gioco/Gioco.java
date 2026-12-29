@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.WindowManager;
@@ -119,6 +121,16 @@ public class Gioco extends Activity {
         @JavascriptInterface public boolean pronta() { return italiano; }
         @JavascriptInterface public void di(final String t) { runOnUiThread(new Runnable() { @Override public void run() {
             try { if (voce != null && italiano && t != null) voce.speak(t, TextToSpeech.QUEUE_FLUSH, null, "f"); } catch (Exception ignored) {} } }); }
+        /** Voce piu acuta per bambina e bambino. */
+        @JavascriptInterface public void tono(final float t, final float v) { runOnUiThread(new Runnable() { @Override public void run() {
+            try { if (voce != null) { voce.setPitch(Math.max(.5f, Math.min(2f, t))); voce.setSpeechRate(Math.max(.5f, Math.min(1.5f, v))); } } catch (Exception ignored) {} } }); }
+        /** Stampa la pagina com'e adesso: lo stile per la stampa lascia solo il disegno. */
+        @JavascriptInterface public void stampa(final String titolo) { runOnUiThread(new Runnable() { @Override public void run() {
+            try {
+                String n = titolo == null || titolo.isEmpty() ? "Sara la Fragolina" : titolo.substring(0, Math.min(60, titolo.length()));
+                PrintManager p = (PrintManager) getSystemService(PRINT_SERVICE);
+                if (p != null && web != null) p.print(n, web.createPrintDocumentAdapter(n), new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+            } catch (Exception ignored) {} } }); }
         @JavascriptInterface public void zitta() { runOnUiThread(new Runnable() { @Override public void run() {
             try { if (voce != null) voce.stop(); } catch (Exception ignored) {} } }); }
     }
