@@ -1,0 +1,135 @@
+package it.saralafragolina.gioco;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.speech.tts.TextToSpeech;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.*;
+import java.io.*;
+import java.util.*;
+
+/** Il gioco sta dentro l'app (cartella assets) e gira in una pagina senza accesso ad altri siti. */
+public class Gioco extends Activity {
+    private static final String CASA = "https://gioco.fragolina.invalid/";
+    private WebView web;
+    private TextToSpeech voce;
+    private volatile boolean italiano;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 28) try {
+            WindowManager.LayoutParams p = getWindow().getAttributes();
+            p.getClass().getField("layoutInDisplayCutoutMode").setInt(p, 1);
+            getWindow().setAttributes(p);
+        } catch (Exception ignored) {}
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(127, 211, 234));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setLongClickable(false);
+        web.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { return true; } });
+        web.setHapticFeedbackEnabled(false);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return file(r.getUrl().toString()); }
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !r.getUrl().toString().startsWith(CASA); }
+            @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return !u.startsWith(CASA); }
+        });
+        web.addJavascriptInterface(new Ponte(), "FragolinaVoce");
+        setContentView(web);
+        schermoIntero();
+
+        try {
+            voce = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+                @Override public void onInit(int stato) {
+                    try {
+                        if (stato != TextToSpeech.SUCCESS || voce == null) return;
+                        int r = voce.setLanguage(Locale.ITALY);
+                        italiano = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+                        voce.setSpeechRate(.92f);
+                    } catch (Exception ignored) {}
+                }
+            });
+        } catch (Exception ignored) {}
+
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+            new android.window.OnBackInvokedCallback() { @Override public void onBackInvoked() { indietro(); } });
+        web.loadUrl(CASA + "index.html");
+    }
+
+    /** Serve i file del gioco; tutto il resto riceve "non trovato", quindi la pagina non contatta nessuno. */
+    private WebResourceResponse file(String url) {
+        if (url.startsWith("blob:") || url.startsWith("data:")) return null;
+        String n = url.startsWith(CASA) ? url.substring(CASA.length()) : "";
+        int q = n.indexOf('?'); if (q >= 0) n = n.substring(0, q);
+        q = n.indexOf('#'); if (q >= 0) n = n.substring(0, q);
+        if (n.isEmpty() && url.startsWith(CASA)) n = "index.html";
+        try {
+            if (!n.matches("[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)+")) throw new FileNotFoundException();
+            InputStream i = getAssets().open(n);
+            return new WebResourceResponse(tipo(n), n.matches(".*\\.(html|js|css)") ? "utf-8" : null, new BufferedInputStream(i, 65536));
+        } catch (IOException e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    private static String tipo(String n) {
+        if (n.endsWith(".html")) return "text/html";
+        if (n.endsWith(".js")) return "text/javascript";
+        if (n.endsWith(".css")) return "text/css";
+        if (n.endsWith(".webp")) return "image/webp";
+        if (n.endsWith(".woff2")) return "font/woff2";
+        return "application/octet-stream";
+    }
+
+    /** La voce italiana del telefono: nelle app la pagina non puo usarla da sola. */
+    private final class Ponte {
+        @JavascriptInterface public boolean pronta() { return italiano; }
+        @JavascriptInterface public void di(final String t) { runOnUiThread(new Runnable() { @Override public void run() {
+            try { if (voce != null && italiano && t != null) voce.speak(t, TextToSpeech.QUEUE_FLUSH, null, "f"); } catch (Exception ignored) {} } }); }
+        /** Voce piu acuta per bambina e bambino. */
+        @JavascriptInterface public void tono(final float t, final float v) { runOnUiThread(new Runnable() { @Override public void run() {
+            try { if (voce != null) { voce.setPitch(Math.max(.5f, Math.min(2f, t))); voce.setSpeechRate(Math.max(.5f, Math.min(1.5f, v))); } } catch (Exception ignored) {} } }); }
+        /** Stampa la pagina com'e adesso: lo stile per la stampa lascia solo il disegno. */
+        @JavascriptInterface public void stampa(final String titolo) { runOnUiThread(new Runnable() { @Override public void run() {
+            try {
+                String n = titolo == null || titolo.isEmpty() ? "Sara la Fragolina" : titolo.substring(0, Math.min(60, titolo.length()));
+                PrintManager p = (PrintManager) getSystemService(PRINT_SERVICE);
+                if (p != null && web != null) p.print(n, web.createPrintDocumentAdapter(n), new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+            } catch (Exception ignored) {} } }); }
+        @JavascriptInterface public void zitta() { runOnUiThread(new Runnable() { @Override public void run() {
+            try { if (voce != null) voce.stop(); } catch (Exception ignored) {} } }); }
+    }
+
+    private void schermoIntero() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) schermoIntero(); }
+
+    /** Tasto indietro: durante il gioco mette in pausa, nei menu torna alla schermata iniziale, da li si esce. */
+    @SuppressWarnings("deprecation") @Override public void onBackPressed() { indietro(); }
+    private void indietro() {
+        if (web == null) return;
+        web.evaluateJavascript("window.FragolinaIndietro?String(FragolinaIndietro()):'esci'", new ValueCallback<String>() {
+            @Override public void onReceiveValue(String r) { if (r == null || r.contains("esci") || r.equals("null")) finish(); }
+        });
+    }
+    @Override protected void onPause() { super.onPause(); web.onPause(); try { if (voce != null) voce.stop(); } catch (Exception ignored) {} }
+    @Override protected void onResume() { super.onResume(); web.onResume(); schermoIntero(); }
+    @Override protected void onDestroy() { if (voce != null) { voce.shutdown(); voce = null; } web.destroy(); web = null; super.onDestroy(); }
+}
