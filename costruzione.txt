@@ -1,0 +1,32 @@
+yes: standard output: Broken pipe
+Note: progetto/src/it/saralafragolina/gioco/Gioco.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+App Bundle information
+------------
+Feature modules:
+	Feature module: base
+		File: dex/classes.dex
+		File: assets/d19.webp
+		File: assets/d02.webp
+		File: assets/adesivi.webp
+		File: assets/d25.webp
+		File: assets/index.html
+		File: assets/d03.webp
+		File: assets/d00.webp
+		File: assets/lilita.woff2
+		File: assets/d04.webp
+		File: assets/d28.webp
+		File: assets/valori.webp
+		File: assets/d15.webp
+		File: assets/d29.webp
+		File: assets/valori_c.webp
+		File: assets/models2.js
+package: name='it.saralafragolina.gioco' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+application-label:'Sara la Fragolina'
+application: label='Sara la Fragolina' icon='res/mipmap-anydpi-v26/icona.xml'
+launchable-activity: name='it.saralafragolina.gioco.Gioco'  label='' icon=''
+feature-group: label=''
+-rw------- 1 runner runner 14191253 Dec 30 09:06 o/fragolina-play.aab
+-rw-r--r-- 1 runner runner 14218934 Dec 30 09:06 o/p.apk
+-rw-r--r-- 1 runner runner 14197143 Dec 30 09:06 o/prova.apk

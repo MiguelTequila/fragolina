@@ -1,0 +1,36 @@
+/dev/mapper/cow-root  145G   56G   90G  39% /
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+p.avd
+p.ini
+p
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2882/jwks/af4299ab-91d2-4a40-a64d-23de9450d8df/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2882/jwks/af4299ab-91d2-4a40-a64d-23de9450d8df for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2882.ini
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+avviato: 1
+Tue Jun  1 10:30:00 UTC 2027
+Performing Streamed Install
+Success
+Starting: Intent { cmp=it.saralafragolina.gioco/.Gioco }
+Status: ok
+LaunchState: COLD
+Activity: it.saralafragolina.gioco/.Gioco
+TotalTime: 2810
+WaitTime: 2886
+Complete
+indietro 1:     topResumedActivity=ActivityRecord{169780145 u0 it.saralafragolina.gioco/.Gioco t8}
+indietro 2:       topResumedActivity=ActivityRecord{100624772 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+Status: ok
+vivo: 2963
+fine
