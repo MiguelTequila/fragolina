@@ -13,7 +13,9 @@ $B/d8 --release --min-api 24 --lib $J --output o/dex $(find o/c -name '*.class')
 (cd o/base && unzip -q ../p.apk && mv AndroidManifest.xml manifest/ && cp ../dex/classes.dex dex/ && zip -qr ../base.zip .)
 java -jar bt.jar build-bundle --modules=o/base.zip --output=o/fragolina-play.aab
 java -jar bt.jar validate --bundle=o/fragolina-play.aab | head -20
-java -jar bt.jar build-apks --mode=universal --bundle=o/fragolina-play.aab --output=o/u.apks
+# firma finta, solo per installare la prova sul telefono simulato
+keytool -genkeypair -keystore o/prova.jks -storepass prova123 -keypass prova123 -alias p -keyalg RSA -validity 30 -dname CN=prova 2>/dev/null
+java -jar bt.jar build-apks --ks=o/prova.jks --ks-pass=pass:prova123 --ks-key-alias=p --key-pass=pass:prova123 --mode=universal --bundle=o/fragolina-play.aab --output=o/u.apks
 unzip -p o/u.apks universal.apk > o/prova.apk
 $B/aapt2 dump badging o/prova.apk | grep -E "^package|sdkVersion|targetSdk|launchable|uses-permission|label" | head
 ls -la o/*.aab o/*.apk
