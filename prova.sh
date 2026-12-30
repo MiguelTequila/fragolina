@@ -1,7 +1,7 @@
-S=$ANDROID_HOME; I="system-images;android-36;google_apis;x86_64"; export PATH=$PATH:$S/platform-tools:$S/emulator:$S/cmdline-tools/latest/bin
-sdkmanager "$I" emulator platform-tools >/dev/null; echo no | avdmanager create avd -n p -k "$I" -d pixel_6 >/dev/null
+export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME; df -h / | tail -1; S=$ANDROID_HOME; I="system-images;android-36;google_apis;x86_64"; export PATH=$S/emulator:$S/platform-tools:$S/cmdline-tools/latest/bin:$PATH
+sdkmanager "$I" emulator platform-tools >/dev/null; echo no | avdmanager create avd -n p -k "$I" -d pixel_6; ls $ANDROID_AVD_HOME; printf "disk.dataPartition.size=4G\n" >> $ANDROID_AVD_HOME/p.avd/config.ini; emulator -list-avds
 emulator -avd p -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -memory 4096 >/tmp/emu.txt 2>&1 </dev/null &
-echo partito
+sleep 25; tail -15 /tmp/emu.txt; pgrep -f qemu >/dev/null || { echo NON PARTITO; exit 1; }
 adb start-server >/dev/null 2>&1; timeout 300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; echo "avviato: $(adb shell getprop sys.boot_completed)"
 adb shell settings put global auto_time 0; adb root >/dev/null; sleep 4; adb wait-for-device; adb shell date 060110302027.00; sleep 20
 adb install o/prova.apk; adb logcat -c; adb shell am start -W -n it.saralafragolina.gioco/.Gioco; sleep 60; adb exec-out screencap -p > esito/s1.png
